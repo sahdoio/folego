@@ -18,7 +18,7 @@ dependências Composer (ver [research.md](./research.md)).
 
 **Primary Dependencies**: Bootgly 1.4.14 (núcleo + plataforma Web: `Web\App`, `Web\API`)
 
-**Storage**: SQLite (`database/treino.sqlite`), schema por migrations do Bootgly
+**Storage**: SQLite (`database/folego.sqlite`), schema por migrations do Bootgly
 
 **Testing**: suíte de testes do Bootgly (`bootgly test`) com SQLite em memória + roteiro `curl` do
 [quickstart.md](./quickstart.md)
@@ -63,10 +63,10 @@ specs/001-user-auth/
 └── tasks.md
 ```
 
-### Source Code (projeto Bootgly `projects/Treino/`)
+### Source Code (projeto Bootgly `projects/Folego/`)
 
 ```text
-Treino.Project.php                 # boot: migra/semeia, política de sessão, Web\App
+Folego.Project.php                 # boot: migra/semeia, política de sessão, Web\App
 configs/database/database.Config.php
 database/
 ├── migrations/20261210000000_create_users.php
@@ -96,9 +96,9 @@ tests/
 └── services/                      # testes do Service (SQLite em memória)
 ```
 
-**Structure Decision**: projeto único do Bootgly; namespace `Treino\` = caminho do projeto.
+**Structure Decision**: projeto único do Bootgly; namespace `Folego\` = caminho do projeto.
 A pasta de cada camada deixa a dependência explícita: `Controllers` → `Services` →
-`Repositories`/store do framework. Fora do projeto, `../../treino.sh` (na raiz do kit) encapsula os
+`Repositories`/store do framework. Fora do projeto, `../../folego.sh` (na raiz do kit) encapsula os
 comandos Docker.
 
 ## Complexity Tracking

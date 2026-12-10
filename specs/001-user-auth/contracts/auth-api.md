@@ -1,6 +1,6 @@
 # Contrato da API: Autenticação
 
-Base: `http://localhost:8090/api` · Corpo: JSON · Sessão: cookie `TREINOSID` (HttpOnly, SameSite=Lax).
+Base: `http://localhost:8090/api` · Corpo: JSON · Sessão: cookie `FOLEGOSID` (HttpOnly, SameSite=Lax).
 Erros: `application/problem+json` (`type`, `title`, `status`, `detail`, e `errors` em validação).
 Escritas (`POST`/`DELETE`) exigem `Content-Type: application/json`, senão **415**.
 

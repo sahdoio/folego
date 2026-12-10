@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Development account — demo@treino.app / treino123. Created once, never overwritten.
+ * Development account — demo@folego.app / folego123. Created once, never overwritten.
  */
 
 use Bootgly\ADI\Databases\SQL;
@@ -13,7 +13,7 @@ use Bootgly\API\Security\Password;
 
 return new Seeder(
    Run: function (SQL $Database, Seed $Seed) {
-      $email = 'demo@treino.app';
+      $email = 'demo@folego.app';
 
       // ? Already there — keep it as it is
       $Operation = $Database->await($Database->query('SELECT id FROM users WHERE email = $1', [$email]));
@@ -26,6 +26,6 @@ return new Seeder(
          ->insert()
          ->set(new Identifier('name'), 'Conta Demo')
          ->set(new Identifier('email'), $email)
-         ->set(new Identifier('password'), new Password()->hash('treino123'));
+         ->set(new Identifier('password'), new Password()->hash('folego123'));
    }
 );

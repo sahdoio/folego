@@ -40,4 +40,4 @@ login (após `regenerate()`), removida no logout (`flush()` + `regenerate()`).
 
 ## Seed de desenvolvimento
 
-Conta `demo@treino.app` / `treino123`, nome "Conta Demo" — criada só se não existir.
+Conta `demo@folego.app` / `folego123`, nome "Conta Demo" — criada só se não existir.

@@ -1,9 +1,9 @@
 <?php
 
-namespace Treino\Resources;
+namespace Folego\Resources;
 
 
-use Treino\Models\User;
+use Folego\Models\User;
 use Web\API\Resource;
 
 

@@ -1,6 +1,6 @@
 <?php
 
-namespace Treino\Middlewares;
+namespace Folego\Middlewares;
 
 
 use function stripos;

@@ -16,23 +16,23 @@ use Web\App\Configs;
 
 return new Project(
    // # Project Metadata
-   name: 'Treino',
-   description: 'Treino — app para personal trainers e alunos (treinos, execução com timer, calendário)',
+   name: 'Folego',
+   description: 'Fôlego — app para personal trainers e alunos (treinos, execução com timer, calendário)',
    version: '0.1.0',
-   author: 'Treino',
+   author: 'Fôlego',
    exportable: true,
 
    // # Project Boot Function
    boot: function (array $arguments = [], array $options = []): void
    {
       // @ Database — migrate + seed the SQLite file before the fork
-      $file = getenv('DB_NAME') ?: __DIR__ . '/database/treino.sqlite';
+      $file = getenv('DB_NAME') ?: __DIR__ . '/database/folego.sqlite';
       $Database = new SQL(['driver' => 'sqlite', 'database' => $file]);
       new Migrations($Database, __DIR__ . '/database/migrations', "{$file}.migrations.lock")->up();
       new Seeds($Database, __DIR__ . '/database/seeders', "{$file}.seeders.lock")->run();
 
       // ! Session policy — 30 days, HttpOnly, SameSite=Lax; Secure only behind HTTPS
-      Session::$name = 'TREINOSID';
+      Session::$name = 'FOLEGOSID';
       Session::$lifetime = 60 * 60 * 24 * 30;
       Session::$cookieLifetime = 60 * 60 * 24 * 30;
       Session::$secure = getenv('APP_HTTPS') === '1';

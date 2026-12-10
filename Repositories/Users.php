@@ -1,13 +1,13 @@
 <?php
 
-namespace Treino\Repositories;
+namespace Folego\Repositories;
 
 
 use RuntimeException;
 
 use Bootgly\ADI\Databases\SQL;
 use Bootgly\ADI\Databases\SQL\Operation;
-use Treino\Models\User;
+use Folego\Models\User;
 
 
 /**

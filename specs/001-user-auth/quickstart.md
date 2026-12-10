@@ -7,10 +7,10 @@ Roteiro de verificação da feature (constitution, princípio V). Todos os passo
 Da pasta `~/bootgly` (kit), em Docker — o servidor HTTP do Bootgly precisa de Linux:
 
 ```bash
-./treino.sh start      # sobe em http://localhost:8090 (migra e cria a conta demo)
-./treino.sh logs       # acompanha o log
-./treino.sh test       # roda a suíte de testes do projeto
-./treino.sh stop
+./folego.sh start      # sobe em http://localhost:8090 (migra e cria a conta demo)
+./folego.sh logs       # acompanha o log
+./folego.sh test       # roda a suíte de testes do projeto
+./folego.sh stop
 ```
 
 ## Roteiro `curl`
@@ -18,16 +18,16 @@ Da pasta `~/bootgly` (kit), em Docker — o servidor HTTP do Bootgly precisa de 
 ```bash
 API=http://localhost:8090/api
 J='Content-Type: application/json'
-rm -f /tmp/treino.jar
+rm -f /tmp/folego.jar
 
 # US3 — sem sessão → 401
-curl -s -b /tmp/treino.jar $API/session
+curl -s -b /tmp/folego.jar $API/session
 
 # US1 — cadastro → 201 + cookie; e-mail normalizado
-curl -s -c /tmp/treino.jar -H "$J" -d '{"name":"Ana","email":" Ana@Email.com ","password":"segredo123","password_confirmation":"segredo123"}' $API/users
+curl -s -c /tmp/folego.jar -H "$J" -d '{"name":"Ana","email":" Ana@Email.com ","password":"segredo123","password_confirmation":"segredo123"}' $API/users
 
 # US3 — sessão ativa → 200 com a Ana
-curl -s -b /tmp/treino.jar $API/session
+curl -s -b /tmp/folego.jar $API/session
 
 # US1 — duplicado → 409
 curl -s -H "$J" -d '{"name":"Ana 2","email":"ana@email.com","password":"segredo123","password_confirmation":"segredo123"}' $API/users
@@ -39,11 +39,11 @@ curl -s -H "$J" -d '{"name":"","email":"x","password":"123","password_confirmati
 curl -s -d 'email=a&password=b' $API/session
 
 # US2 — logout → 204; depois GET /session → 401
-curl -s -o /dev/null -w '%{http_code}\n' -b /tmp/treino.jar -c /tmp/treino.jar -X DELETE -H "$J" $API/session
-curl -s -b /tmp/treino.jar $API/session
+curl -s -o /dev/null -w '%{http_code}\n' -b /tmp/folego.jar -c /tmp/folego.jar -X DELETE -H "$J" $API/session
+curl -s -b /tmp/folego.jar $API/session
 
 # US2 — login certo → 200; senha errada e e-mail inexistente → mesmo 401
-curl -s -c /tmp/treino.jar -H "$J" -d '{"email":"ana@email.com","password":"segredo123"}' $API/session
+curl -s -c /tmp/folego.jar -H "$J" -d '{"email":"ana@email.com","password":"segredo123"}' $API/session
 curl -s -H "$J" -d '{"email":"ana@email.com","password":"errada123"}' $API/session
 curl -s -H "$J" -d '{"email":"ninguem@email.com","password":"errada123"}' $API/session
 
@@ -53,11 +53,11 @@ for i in 1 2 3 4 5 6; do curl -s -o /dev/null -w '%{http_code} ' -H "$J" -d '{"e
 
 ## Conta de demonstração
 
-`demo@treino.app` / `treino123`
+`demo@folego.app` / `folego123`
 
 ## Conferir que a senha não está em texto (SC-003)
 
 ```bash
-sqlite3 projects/Treino/database/treino.sqlite "SELECT email, substr(password,1,10) FROM users;"
+sqlite3 projects/Folego/database/folego.sqlite "SELECT email, substr(password,1,10) FROM users;"
 # → $argon2id$...
 ```

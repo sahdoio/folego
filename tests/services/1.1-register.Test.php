@@ -3,9 +3,9 @@
 use Bootgly\ACI\Tests\Suite\Test;
 use Bootgly\API\Security\Password;
 use Bootgly\API\Security\Users as Credentials;
-use Treino\Services\Authentication;
-use Treino\Services\Failures\Duplicate;
-use Treino\Services\Failures\Invalid;
+use Folego\Services\Authentication;
+use Folego\Services\Failures\Duplicate;
+use Folego\Services\Failures\Invalid;
 
 
 return new Test(

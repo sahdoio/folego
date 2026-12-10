@@ -11,7 +11,7 @@ return new Suite(
    autoSummarize: true,
    exitOnFailure: true,
    // * Data
-   suiteName: 'Treino services',
+   suiteName: 'Fôlego services',
    tests: [
       '1.1-register',
       '1.2-login',

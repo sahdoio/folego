@@ -12,9 +12,9 @@
 
 ## Phase 1: Setup
 
-- [x] T001 Script de desenvolvimento Docker (start/stop/logs/test/lint) em `../../treino.sh` (raiz do kit)
+- [x] T001 Script de desenvolvimento Docker (start/stop/logs/test/lint) em `../../folego.sh` (raiz do kit)
 - [x] T002 [P] `.gitignore` do projeto (`*.sqlite`, `*.lock*`, `vendor/`)
-- [x] T003 Boot do projeto em `Treino.Project.php`: migra/semeia, política de sessão (30 dias, HttpOnly, Lax, Secure sob HTTPS), stack REST sem CSRF + `Problems`
+- [x] T003 Boot do projeto em `Folego.Project.php`: migra/semeia, política de sessão (30 dias, HttpOnly, Lax, Secure sob HTTPS), stack REST sem CSRF + `Problems`
 
 ## Phase 2: Foundational (bloqueia todas as stories)
 

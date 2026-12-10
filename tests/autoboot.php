@@ -2,7 +2,7 @@
 
 use Bootgly\ACI\Tests\Suites;
 
-// Treino test registry — run with `bootgly test` from projects/Treino.
+// Fôlego test registry — run with `bootgly test` from projects/Folego.
 return new Suites(
    directories: [
       'tests/project/',

@@ -11,7 +11,7 @@ use Bootgly\ADI\Databases\SQL\Schema\Runner as Migrations;
 
 return static function (): SQL {
    $Database = new SQL(['driver' => 'sqlite', 'database' => ':memory:']);
-   $lock = sys_get_temp_dir() . '/treino-tests.' . bin2hex(random_bytes(6)) . '.lock';
+   $lock = sys_get_temp_dir() . '/folego-tests.' . bin2hex(random_bytes(6)) . '.lock';
 
    try {
       new Migrations($Database, __DIR__ . '/../../database/migrations', $lock)->up();

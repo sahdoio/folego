@@ -1,6 +1,6 @@
 <?php
 
-namespace Treino\Controllers;
+namespace Folego\Controllers;
 
 
 use function is_numeric;
@@ -8,13 +8,13 @@ use function is_string;
 
 use Bootgly\WPI\Nodes\HTTP_Server_CLI\Request;
 use Bootgly\WPI\Nodes\HTTP_Server_CLI\Response;
-use Treino\Models\User;
-use Treino\Resources\Users as Resource;
-use Treino\Services\Authentication;
-use Treino\Services\Failures\Duplicate;
-use Treino\Services\Failures\Failure;
-use Treino\Services\Failures\Invalid;
-use Treino\Services\Failures\Unauthorized;
+use Folego\Models\User;
+use Folego\Resources\Users as Resource;
+use Folego\Services\Authentication;
+use Folego\Services\Failures\Duplicate;
+use Folego\Services\Failures\Failure;
+use Folego\Services\Failures\Invalid;
+use Folego\Services\Failures\Unauthorized;
 use Web\API\Problem;
 use Web\App\Controller as Base;
 

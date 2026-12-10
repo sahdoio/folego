@@ -7,7 +7,7 @@ Sync Impact Report
 - TODOs pendentes: nenhum
 -->
 
-# Treino Constitution
+# Fôlego Constitution
 
 ## Core Principles
 
