@@ -18,14 +18,14 @@ use Bootgly\API\Projects\Project;
 return new Test(
    description: 'Project signature: metadata contract',
    test: function () {
-      $Project = include __DIR__ . '/../../Treino.Project.php';
+      $Project = include __DIR__ . '/../../Folego.Project.php';
 
       yield assert(
          assertion: $Project instanceof Project,
          description: 'the signature file returns a Project'
       );
       yield assert(
-         assertion: $Project->name === 'Treino',
+         assertion: $Project->name === 'Folego',
          description: 'name'
       );
       yield assert(

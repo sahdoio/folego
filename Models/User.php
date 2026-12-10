@@ -1,6 +1,6 @@
 <?php
 
-namespace Treino\Models;
+namespace Folego\Models;
 
 
 /**

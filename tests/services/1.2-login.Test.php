@@ -3,8 +3,8 @@
 use Bootgly\ACI\Tests\Suite\Test;
 use Bootgly\API\Security\Password;
 use Bootgly\API\Security\Users as Credentials;
-use Treino\Services\Authentication;
-use Treino\Services\Failures\Unauthorized;
+use Folego\Services\Authentication;
+use Folego\Services\Failures\Unauthorized;
 
 
 return new Test(

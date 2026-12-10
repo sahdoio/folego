@@ -1,6 +1,6 @@
 <?php
 
-namespace Treino\Services;
+namespace Folego\Services;
 
 
 use function mb_strtolower;
@@ -17,11 +17,11 @@ use Bootgly\ADI\Validators\Regex;
 use Bootgly\ADI\Validators\Required;
 use Bootgly\API\Security\Password;
 use Bootgly\API\Security\Users as Credentials;
-use Treino\Models\User;
-use Treino\Repositories\Users;
-use Treino\Services\Failures\Duplicate;
-use Treino\Services\Failures\Invalid;
-use Treino\Services\Failures\Unauthorized;
+use Folego\Models\User;
+use Folego\Repositories\Users;
+use Folego\Services\Failures\Duplicate;
+use Folego\Services\Failures\Invalid;
+use Folego\Services\Failures\Unauthorized;
 
 
 /**

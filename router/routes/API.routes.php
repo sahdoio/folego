@@ -13,10 +13,10 @@ use Bootgly\WPI\Nodes\HTTP_Server_CLI\Router\Middlewares\RateLimit;
 use Web\API\Action;
 use Web\API\Problem;
 
-use Treino\Controllers\Sessions;
-use Treino\Controllers\Users;
-use Treino\Middlewares\RequireJSON;
-use Treino\Middlewares\Throttle;
+use Folego\Controllers\Sessions;
+use Folego\Controllers\Users;
+use Folego\Middlewares\RequireJSON;
+use Folego\Middlewares\Throttle;
 
 
 return static function (Request $Request, Response $Response, Router $Router): Generator

@@ -19,7 +19,7 @@ return new Suite(
    autoSummarize: true,
    exitOnFailure: true,
    // * Data
-   suiteName: 'Treino project',
+   suiteName: 'Fôlego project',
    tests: [
       '1.1-project-signature',
    ]

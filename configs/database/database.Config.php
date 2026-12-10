@@ -10,6 +10,6 @@ return new Config(scope: 'database')
    ->Connections
       ->SQLite
          ->Driver->bind(key: '', default: 'sqlite')
-         ->Database->bind(key: 'DB_NAME', default: __DIR__ . '/../../database/treino.sqlite')
+         ->Database->bind(key: 'DB_NAME', default: __DIR__ . '/../../database/folego.sqlite')
          ->up()
       ->up();

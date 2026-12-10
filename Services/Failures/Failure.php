@@ -1,6 +1,6 @@
 <?php
 
-namespace Treino\Services\Failures;
+namespace Folego\Services\Failures;
 
 
 use RuntimeException;
