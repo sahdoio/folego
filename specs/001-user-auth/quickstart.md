@@ -4,7 +4,7 @@ Roteiro de verificação da feature (constitution, princípio V). Todos os passo
 
 ## Subir o servidor
 
-Da pasta `~/bootgly` (kit), em Docker — o servidor HTTP do Bootgly precisa de Linux:
+Da raiz do repositório (`~/Workspace/folego`), em Docker — o servidor HTTP do Bootgly precisa de Linux:
 
 ```bash
 ./folego.sh start      # sobe em http://localhost:8090 (migra e cria a conta demo)
@@ -58,6 +58,6 @@ for i in 1 2 3 4 5 6; do curl -s -o /dev/null -w '%{http_code} ' -H "$J" -d '{"e
 ## Conferir que a senha não está em texto (SC-003)
 
 ```bash
-sqlite3 projects/Folego/database/folego.sqlite "SELECT email, substr(password,1,10) FROM users;"
+sqlite3 database/folego.sqlite "SELECT email, substr(password,1,10) FROM users;"
 # → $argon2id$...
 ```
