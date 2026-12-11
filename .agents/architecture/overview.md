@@ -1,7 +1,7 @@
 # Architecture overview
 
 ```
-browser ──► Next.js (frontend/, :3000) ──/api/* rewrite──► Go API (backend/, :8090) ──► PostgreSQL
+browser ──► Next.js (frontend/, :3030) ──/api/* rewrite──► Go API (backend/, :8090) ──► PostgreSQL
                                                                          └──────► Redis
 ```
 

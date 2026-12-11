@@ -7,7 +7,7 @@ Verification walkthrough for the feature (constitution, principle V). Every step
 From the repository root, with Go 1.26+, Node.js 20.9+ and Docker (see `SETUP.md`):
 
 ```bash
-make go         # infra, dependencies, migrations, demo account, then API on :8090 + web app on :3000
+make go         # infra, dependencies, migrations, demo account, then API on :8090 + web app on :3030
 make test       # go test ./...
 make bruno      # the same flow through the Bruno collection
 ```
@@ -15,7 +15,7 @@ make bruno      # the same flow through the Bruno collection
 ## `curl` walkthrough
 
 ```bash
-API=http://localhost:3000/api
+API=http://localhost:3030/api
 J='Content-Type: application/json'
 rm -f /tmp/folego.jar
 
