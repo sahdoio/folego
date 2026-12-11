@@ -1,0 +1,14 @@
+{
+  "meta": {
+    "description": "Workout prescription, execution and history for personal trainers and their students."
+  },
+  "home": {
+    "tagline": "Prescription, execution and workout history in one place: the trainer builds it, the student runs it with media, a timer and editable loads.",
+    "apiLabel": "API",
+    "apiStatus": {
+      "checking": "checking…",
+      "online": "online",
+      "offline": "unavailable"
+    }
+  }
+}

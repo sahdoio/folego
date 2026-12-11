@@ -1,0 +1,10 @@
+docs {
+  # Fôlego API
+
+  Versioned API requests. Use the `local` environment with `make dev` running (see SETUP.md): requests go
+  through the web app (`baseUrl`, port 3000), which forwards `/api/*` to the Go API.
+
+  The `FOLEGOSID` session cookie stays in Bruno's cookie jar, so "Log in" or "Sign up" sign in the
+  requests that follow. Contracts: `specs/001-user-auth/contracts/auth-api.md` and
+  `specs/003-i18n/contracts/problem.md`. Send `Accept-Language: pt-BR` for Portuguese messages.
+}

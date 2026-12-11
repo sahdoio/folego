@@ -1,0 +1,25 @@
+meta {
+  name: Log out
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{baseUrl}}/api/session
+  body: none
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+tests {
+  test("204 with no body", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}
+
+docs {
+  `DELETE /api/session` — ends the device's session. Always 204, even without a session.
+}

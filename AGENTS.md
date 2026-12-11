@@ -1,31 +1,76 @@
-# Fôlego — guia para agentes
+# Fôlego — agent guide
 
-App para personal trainers e alunos, feito com o framework **Bootgly 1.4.14** (PHP 8.4) e
-desenvolvido com **Spec-Driven Development** (GitHub Spec Kit: `.specify/`, `specs/`, skills `speckit-*`).
+Web app for personal trainers and their students: the trainer prescribes workouts, the student runs
+them (media, timer, editable load) and the history shows what was planned and what was done.
 
-## Rodando
+Monorepo: **backend in Go** (`net/http`, PostgreSQL, Redis) and **frontend in Next.js** (App Router, React,
+TypeScript), built with **Spec-Driven Development** (GitHub Spec Kit: `.specify/`, `specs/`,
+`speckit-*` skills).
 
-O servidor HTTP do Bootgly precisa de Linux, então tudo roda em Docker (imagem `bootgly/bootgly.kit:1.4.14`):
+## Layout
 
-- `./folego.sh start`: sobe em http://localhost:8090 (conta demo `demo@folego.app` / `folego123`)
-- `./folego.sh test`, `./folego.sh lint`, `./folego.sh logs`, `./folego.sh sh`, `./folego.sh bootgly <args>`
+| Path | What lives there |
+|------|------------------|
+| `backend/` | REST API — see [architecture/backend.md](.agents/architecture/backend.md) |
+| `frontend/` | Web app — see [architecture/frontend.md](.agents/architecture/frontend.md) |
+| `Makefile`, `docker-compose.yml`, `.env.example` | Dev commands and local infrastructure — see [SETUP.md](SETUP.md) |
+| `bruno/` | [Bruno](https://www.usebruno.com) collection with every endpoint |
+| `specs/NNN-name/` | Spec, plan, research, contracts, quickstart and tasks of each feature |
+| `.specify/memory/constitution.md` | Project principles — they win over everything else |
+| `.agents/rules/` | Rules every change follows |
+| `.agents/architecture/` | How each app is structured and why |
+| `.agents/skills/` | Project skills (linked from `.claude/skills/`) |
 
-O script monta este repositório em `/bootgly/projects/Folego` dentro do kit do container, junto com
-`.bootgly/Bootgly.projects.php` (registro de projetos) e `.bootgly/bootgly.Lint.php` (regras do lint).
+## Running
 
-## Regras
+Hybrid setup: PostgreSQL and Redis in Docker, the API and the web app on the host with hot
+reload. Requirements: Go 1.26+, Node.js 20.9+ and Docker. The full guide is [SETUP.md](SETUP.md).
 
-- Constituição do projeto: `.specify/memory/constitution.md` (spec primeiro; camadas
-  Route → Controller → Service → Repository; framework nativo primeiro; segurança por padrão).
-- Regras do Bootgly copiadas do kit: `.agents/rules/` (guia em `.agents/BOOTGLY.md`) e skills
-  `bootgly-*` em `.agents/skills/`. Nelas, `projects/<Name>/` é este repositório e o framework fica
-  em `/bootgly` dentro do container.
-- Definition of done: `./folego.sh test` e `./folego.sh lint` passando.
+```bash
+make                # list every target
+make go             # .env, postgres + redis, deps, migrations, seed, API + web (demo: demo@folego.app / folego123)
+make dev            # API (:8090, hot reload) + web app (http://localhost:3000)
+make test           # backend tests (starts the infrastructure)
+make lint           # go vet + gofmt, frontend lint + build
+make bruno          # run the Bruno collection against the running app
+make db-migration create_students   # new migration; then make db-migrate / db-rollback / db-status
+```
 
-@.agents/rules/Architecture_principles.md
-@.agents/rules/Coding_styles.md
-@.agents/rules/Extensibility.md
-@.agents/rules/Naming_conventions.md
-@.agents/rules/Organizational_structures.md
-@.agents/rules/Testing_guidelines.md
-@.agents/rules/Workflow_pipelines.md
+Configuration lives in `.env` (from `.env.example`), loaded by every make target: `ADDR`,
+`DATABASE_URL`, `REDIS_URL`, `TRUST_PROXY` (`1` only behind a reverse proxy that appends to
+`X-Forwarded-For`), `TEST_DATABASE_URL`, `TEST_REDIS_URL`, and `API_URL` for the web app.
+The API refuses to start with pending migrations, and never migrates or seeds by itself.
+
+## Non-negotiables at a glance
+
+- **English everywhere**: code, comments, tests, docs, specs, agent docs, skills, Bruno, commits.
+  Portuguese only in the `pt-BR` translation catalogs ([language.md](.agents/rules/language.md)).
+- **Backend: modular, pragmatic Clean Architecture** (ports and adapters).
+  - Code lives in `modules/<module>/{domain,app,infra}` plus a shared kernel in `shared/`.
+  - Inside a module, dependencies point inwards: `domain` ← `app` ← `infra`.
+  - Business rules live in **use cases**: one `Execute` per file, in `modules/<module>/app`.
+  - The domain is anemic.
+  - Only use cases reach persistence, and only through **repository ports** declared in the domain
+    and implemented in `infra`.
+  - Every other external resource is inverted the same way.
+  - Modules are not strict bounded contexts: a use case may use another module's domain, never
+    its use cases or adapters.
+  - Details in [architecture.md](.agents/rules/architecture.md).
+- **Spec first** (Spec Kit) and **tests on real PostgreSQL**.
+
+Skill: `folego-feature` walks through adding a backend module or feature across the layers.
+
+## Rules (read all of them before changing anything)
+
+@.agents/rules/language.md
+@.agents/rules/architecture.md
+@.agents/rules/workflow.md
+@.agents/rules/security.md
+@.agents/rules/testing.md
+
+## Architecture
+
+@.agents/architecture/overview.md
+@.agents/architecture/backend.md
+@.agents/architecture/frontend.md
+@.agents/architecture/i18n.md

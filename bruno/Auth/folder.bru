@@ -1,0 +1,11 @@
+meta {
+  name: Auth
+  seq: 2
+}
+
+docs {
+  Spec 001: sign-up, sign-in, sign-out and current session. Errors are `application/problem+json`
+  with a stable `code` and a translated `detail` (spec 003).
+  Writes require `Content-Type: application/json` (otherwise 415).
+  Rate limit: 5 sign-ups every 10 min and 5 sign-ins per minute, per origin (429).
+}

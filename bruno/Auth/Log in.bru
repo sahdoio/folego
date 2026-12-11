@@ -1,0 +1,39 @@
+meta {
+  name: Log in
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/session
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "{{demoEmail}}",
+    "password": "{{demoPassword}}"
+  }
+}
+
+tests {
+  test("200 with the demo account", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().user.email).to.equal(bru.getEnvVar("demoEmail"));
+  });
+}
+
+docs {
+  `POST /api/session` — signs in with email and password; issues a new session id.
+
+  | Status | When | Code |
+  |--------|------|------|
+  | 200 | Valid credentials | — |
+  | 401 | Unknown email or wrong password (same answer) | `auth.invalid_credentials` |
+  | 415 / 422 / 429 | Not JSON / empty fields / more than 5 attempts per minute | see contract |
+}

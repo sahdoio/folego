@@ -1,152 +1,148 @@
-# Feature Specification: Autenticação de usuários (cadastro, login e sessão)
+# Feature Specification: User authentication (sign-up, sign-in and session)
 
 **Feature Branch**: `001-user-auth`
 
 **Created**: 2026-12-10
 
-**Status**: Implemented
+**Status**: Implemented (ported to Go in `002-go-next-monorepo`; messages translated by `003-i18n`)
 
-**Input**: User description: "Começar pela autenticação simples de usuário: tabela de users, cadastro, login e logout, para ver como o framework funciona. Arquitetura em camadas, com os controllers chamando uma camada de Service."
+**Input**: User description: "Start with simple user authentication: a users table, sign-up, sign-in and sign-out. Layered architecture, with controllers calling a service layer."
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - Criar conta (Priority: P1)
+### User Story 1 - Create an account (Priority: P1)
 
-Uma pessoa que ainda não usa o app informa nome, e-mail e senha e cria a sua conta. Ao terminar,
-ela já fica conectada, sem precisar entrar de novo.
+Someone who does not use the app yet enters a name, an email and a password and creates their
+account. When done, they are already signed in, with no need to sign in again.
 
-**Why this priority**: sem conta não existe nenhum outro fluxo do produto (personal, aluno, treinos).
-É a porta de entrada.
+**Why this priority**: without an account no other flow of the product (trainer, student, workouts)
+exists. It is the front door.
 
-**Independent Test**: cadastrar uma conta nova e confirmar que a resposta traz os dados da conta e
-que, na mesma sessão, a consulta "quem sou eu" devolve essa conta.
+**Independent Test**: sign up a new account and confirm the response carries the account data and
+that, in the same session, the "who am I" query returns that account.
 
 **Acceptance Scenarios**:
 
-1. **Given** um e-mail ainda não cadastrado, **When** a pessoa envia nome, e-mail e senha válidos,
-   **Then** a conta é criada, a pessoa fica conectada e recebe os dados públicos da conta
-   (id, nome, e-mail, data de criação), nunca a senha.
-2. **Given** um e-mail que já tem conta, **When** alguém tenta se cadastrar com ele,
-   **Then** o cadastro é recusado com a mensagem "Este e-mail já está cadastrado." e nada é alterado.
-3. **Given** dados inválidos (nome vazio, e-mail mal formado, senha curta ou confirmação diferente),
-   **When** a pessoa envia o cadastro, **Then** ele é recusado e cada campo com problema recebe uma
-   mensagem própria.
+1. **Given** an email not yet registered, **When** the person sends a valid name, email and
+   password, **Then** the account is created, the person is signed in and receives the account's
+   public data (id, name, email, creation date), never the password.
+2. **Given** an email that already has an account, **When** someone signs up with it, **Then** the
+   sign-up is refused with "This email is already registered." and nothing changes.
+3. **Given** invalid data (empty name, malformed email, short password or a different confirmation),
+   **When** the person submits the sign-up, **Then** it is refused and each faulty field gets its own
+   message.
 
 ---
 
-### User Story 2 - Entrar e sair (Priority: P1)
+### User Story 2 - Sign in and out (Priority: P1)
 
-Quem já tem conta entra com e-mail e senha e, quando quiser, sai. Sair encerra a sessão naquele
-dispositivo.
+Whoever has an account signs in with email and password and, whenever they want, signs out. Signing
+out ends the session on that device.
 
-**Why this priority**: junto com o cadastro, forma o fluxo mínimo de autenticação; sem ele a conta
-só funciona no dia em que foi criada.
+**Why this priority**: together with sign-up it forms the minimum authentication flow; without it an
+account only works on the day it was created.
 
-**Independent Test**: com uma conta existente (cadastrada ou de demonstração), entrar, verificar
-"quem sou eu", sair e verificar que "quem sou eu" passa a responder "não autenticado".
+**Independent Test**: with an existing account (registered or demo), sign in, check "who am I", sign
+out and check that "who am I" now answers "not authenticated".
 
 **Acceptance Scenarios**:
 
-1. **Given** uma conta existente, **When** a pessoa envia e-mail e senha corretos,
-   **Then** ela fica conectada e recebe os dados públicos da conta.
-2. **Given** senha errada **ou** e-mail inexistente, **When** a pessoa tenta entrar,
-   **Then** recebe sempre a mesma mensagem, "E-mail ou senha inválidos.", sem indicar qual dos dois
-   está errado.
-3. **Given** uma pessoa conectada, **When** ela sai, **Then** a sessão é encerrada e as próximas
-   requisições dela são tratadas como não autenticadas.
-4. **Given** muitas tentativas de login seguidas a partir da mesma origem, **When** o limite é
-   ultrapassado, **Then** novas tentativas são recusadas temporariamente com aviso para tentar
-   mais tarde.
+1. **Given** an existing account, **When** the person sends the right email and password, **Then**
+   they are signed in and receive the account's public data.
+2. **Given** a wrong password **or** an unknown email, **When** the person tries to sign in,
+   **Then** they always get the same message, "Invalid email or password.", with no hint of which one
+   is wrong.
+3. **Given** a signed-in person, **When** they sign out, **Then** the session ends and their next
+   requests are treated as unauthenticated.
+4. **Given** many sign-in attempts in a row from the same origin, **When** the limit is exceeded,
+   **Then** new attempts are refused for a while with a message to try again later.
 
 ---
 
-### User Story 3 - Saber quem está conectado (Priority: P2)
+### User Story 3 - Know who is signed in (Priority: P2)
 
-O app (e futuramente as telas de personal e aluno) precisa perguntar "quem está conectado agora?"
-para decidir o que mostrar.
+The app (and later the trainer and student screens) needs to ask "who is signed in right now?" to
+decide what to show.
 
-**Why this priority**: é o que as próximas features vão consumir; não entrega valor isolado ao
-usuário final, por isso P2.
+**Why this priority**: it is what the next features will consume; it delivers no value to the end
+user by itself, hence P2.
 
-**Independent Test**: sem sessão, a consulta responde "não autenticado"; depois de entrar, responde
-com os dados públicos da conta.
+**Independent Test**: without a session the query answers "not authenticated"; after signing in it
+answers with the account's public data.
 
 **Acceptance Scenarios**:
 
-1. **Given** uma pessoa conectada, **When** o app consulta a sessão atual, **Then** recebe id, nome,
-   e-mail e data de criação da conta.
-2. **Given** ninguém conectado, **When** o app consulta a sessão atual, **Then** recebe "não
-   autenticado".
+1. **Given** a signed-in person, **When** the app queries the current session, **Then** it receives
+   the account's id, name, email and creation date.
+2. **Given** nobody signed in, **When** the app queries the current session, **Then** it receives
+   "not authenticated".
 
 ---
 
 ### Edge Cases
 
-- E-mail com maiúsculas ou espaços nas pontas é tratado como o mesmo e-mail
-  (`Ana@Email.com ` = `ana@email.com`), tanto no cadastro quanto no login.
-- Duas requisições simultâneas de cadastro com o mesmo e-mail: só uma conta é criada; a outra recebe
-  "Este e-mail já está cadastrado.".
-- Entrar estando já conectado com outra conta: a sessão anterior é substituída pela nova.
-- Sair sem estar conectado: responde com sucesso (operação idempotente), sem erro.
-- Requisições de escrita que não sejam JSON são recusadas (proteção contra envio de formulário de
-  outro site).
-- Conta removida do banco enquanto a sessão ainda existe: a consulta de sessão responde
-  "não autenticado".
+- An email with uppercase letters or surrounding spaces is the same email
+  (`Ana@Email.com ` = `ana@email.com`), on sign-up and sign-in alike.
+- Two simultaneous sign-ups with the same email: only one account is created; the other gets "This
+  email is already registered.".
+- Signing in while signed in with another account: the previous session is replaced by the new one.
+- Signing out without a session: succeeds (idempotent), no error.
+- Write requests that are not JSON are refused (protection against another site's form posts).
+- Account removed from the database while its session still exists: the session query answers "not
+  authenticated".
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: O sistema MUST permitir criar uma conta com nome (1 a 120 caracteres), e-mail válido e
-  senha.
-- **FR-002**: O sistema MUST exigir senha com no mínimo 8 caracteres e confirmação idêntica.
-- **FR-003**: O sistema MUST normalizar o e-mail (remover espaços das pontas e converter para
-  minúsculas) antes de salvar ou comparar.
-- **FR-004**: O sistema MUST impedir duas contas com o mesmo e-mail, inclusive sob requisições
-  simultâneas.
-- **FR-005**: O sistema MUST guardar a senha apenas como hash forte e nunca devolvê-la nem registrá-la
-  em logs.
-- **FR-006**: O sistema MUST conectar a pessoa automaticamente após o cadastro.
-- **FR-007**: O sistema MUST permitir entrar com e-mail e senha e responder com mensagem única para
-  qualquer falha de credencial, com tempo de resposta equivalente para e-mail existente ou não.
-- **FR-008**: O sistema MUST gerar um novo identificador de sessão ao entrar e ao sair.
-- **FR-009**: O sistema MUST permitir sair, encerrando a sessão do dispositivo.
-- **FR-010**: O sistema MUST informar a conta conectada (id, nome, e-mail, data de criação) ou
-  "não autenticado".
-- **FR-011**: O sistema MUST limitar tentativas de login a 5 por minuto e de cadastro a 5 a cada
-  10 minutos, por origem.
-- **FR-012**: As respostas de erro MUST seguir um formato único e estruturado, com mensagens em
-  português e, quando for erro de validação, a lista de erros por campo.
-- **FR-013**: A sessão MUST durar até 30 dias sem nova autenticação.
+- **FR-001**: The system MUST allow creating an account with a name (1 to 120 characters), a valid
+  email and a password.
+- **FR-002**: The system MUST require a password of at least 8 characters and an identical
+  confirmation.
+- **FR-003**: The system MUST normalize the email (trim surrounding spaces and lowercase it) before
+  storing or comparing it.
+- **FR-004**: The system MUST prevent two accounts with the same email, including under concurrent
+  requests.
+- **FR-005**: The system MUST store the password only as a strong hash and never return or log it.
+- **FR-006**: The system MUST sign the person in right after sign-up.
+- **FR-007**: The system MUST allow signing in with email and password and answer every credential
+  failure with one message, with equivalent response time for existing and unknown emails.
+- **FR-008**: The system MUST issue a new session identifier on sign-in and on sign-out.
+- **FR-009**: The system MUST allow signing out, ending the device's session.
+- **FR-010**: The system MUST report the signed-in account (id, name, email, creation date) or "not
+  authenticated".
+- **FR-011**: The system MUST limit sign-in attempts to 5 per minute and sign-ups to 5 every
+  10 minutes, per origin.
+- **FR-012**: Error responses MUST follow one structured format, with translated messages (spec 003)
+  and, for validation errors, the list of errors per field.
+- **FR-013**: A session MUST last up to 30 days without signing in again.
 
 ### Key Entities
 
-- **Usuário (User)**: pessoa com conta no app. Atributos: identificador, nome, e-mail (único,
-  normalizado), senha (somente hash), data de verificação de e-mail (vazia nesta feature), data de
-  criação. Papéis (personal/aluno) ficam para uma próxima spec.
-- **Sessão**: vínculo entre um dispositivo e um usuário conectado; criada no cadastro/login,
-  destruída no logout ou ao expirar.
+- **User**: a person with an account. Attributes: identifier, name, email (unique, normalized),
+  password (hash only), email verification date (empty in this feature), creation date. Roles
+  (trainer/student) come in a later spec.
+- **Session**: the link between a device and a signed-in user; created on sign-up/sign-in, destroyed
+  on sign-out or expiry.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: Uma pessoa cria a conta e fica conectada em uma única etapa, em menos de 1 minuto.
-- **SC-002**: 100% das tentativas com credenciais erradas recebem a mesma mensagem, sem diferença
-  perceptível de tempo entre e-mail existente e inexistente.
-- **SC-003**: Nenhuma senha em texto aparece no banco, em respostas ou em logs (verificável por
-  inspeção).
-- **SC-004**: Cadastro, login, logout e consulta da sessão respondem em menos de 1 segundo cada,
-  em ambiente local.
-- **SC-005**: Todos os cenários de aceitação acima passam no roteiro de verificação da feature.
+- **SC-001**: A person creates an account and is signed in in a single step, in under 1 minute.
+- **SC-002**: 100% of wrong-credential attempts get the same message, with no perceptible timing
+  difference between existing and unknown emails.
+- **SC-003**: No plain-text password appears in the database, in responses or in logs (verifiable by
+  inspection).
+- **SC-004**: Sign-up, sign-in, sign-out and the session query each answer in under 1 second
+  locally.
+- **SC-005**: Every acceptance scenario above passes the feature's walkthrough.
 
 ## Assumptions
 
-- Esta feature entrega apenas a API; as telas virão em uma spec seguinte.
-- Sem verificação de e-mail, "lembrar de mim", recuperação de senha, troca de senha ou login social
-  nesta etapa (próximas specs).
-- Sem papéis (personal/aluno) nesta etapa; toda conta é apenas "usuário".
-- O app web é servido pelo mesmo domínio da API, então a sessão por cookie atende; apps de terceiros
-  ou nativos (token) ficam fora do escopo.
-- Uma conta de demonstração é criada automaticamente no ambiente de desenvolvimento para facilitar
-  testes.
+- This feature delivers only the API; screens come in a later spec.
+- No email verification, "remember me", password recovery, password change or social login yet.
+- No roles (trainer/student) yet; every account is just a "user".
+- The web app is served from the same origin as the API, so cookie sessions fit; third-party or
+  native apps (tokens) are out of scope.
+- A demo account is created automatically in development to ease testing.

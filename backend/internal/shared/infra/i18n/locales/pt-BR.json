@@ -1,0 +1,17 @@
+{
+  "validation.failed": "Verifique os campos informados.",
+  "auth.name_required": "Informe seu nome.",
+  "auth.name_too_long": "O nome deve ter no máximo 120 caracteres.",
+  "auth.email_invalid": "Informe um e-mail válido.",
+  "auth.email_required": "Informe seu e-mail.",
+  "auth.password_too_short": "A senha deve ter pelo menos 8 caracteres.",
+  "auth.password_required": "Informe sua senha.",
+  "auth.password_confirmation_mismatch": "A confirmação não confere com a senha.",
+  "auth.email_taken": "Este e-mail já está cadastrado.",
+  "auth.invalid_credentials": "E-mail ou senha inválidos.",
+  "auth.unauthenticated": "Não autenticado.",
+  "http.unsupported_media_type": "Envie o corpo como application/json.",
+  "http.too_many_requests": "Muitas tentativas. Aguarde um pouco e tente novamente.",
+  "http.not_found": "Nenhuma rota corresponde a este caminho.",
+  "http.internal_error": "Erro interno. Tente novamente."
+}
