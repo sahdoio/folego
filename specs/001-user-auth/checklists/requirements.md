@@ -1,4 +1,4 @@
-# Specification Quality Checklist: Autenticação de usuários
+# Specification Quality Checklist: User authentication
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-12-10
@@ -28,9 +28,3 @@
 - [x] User scenarios cover primary flows
 - [x] Feature meets measurable outcomes defined in Success Criteria
 - [x] No implementation details leak into specification
-
-## Notes
-
-- "Hash forte" e "formato único e estruturado" (FR-005, FR-012) ficam propositalmente sem nomear
-  tecnologia; o plano define argon2id e problem+json.
-- Escopo fechado: sem papéis, verificação de e-mail, reset de senha e telas (próximas specs).
