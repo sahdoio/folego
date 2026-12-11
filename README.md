@@ -21,7 +21,7 @@ make go
 ```
 
 This starts PostgreSQL and Redis in Docker, runs the migrations, seeds a demo account and starts the
-API on <http://localhost:8090> and the web app on <http://localhost:3000>.
+API on <http://localhost:8090> and the web app on <http://localhost:3030>.
 
 Demo account: `demo@folego.app` / `folego123`.
 

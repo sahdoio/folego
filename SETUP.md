@@ -5,7 +5,7 @@ Next.js web app) run directly on your machine with hot reload. A `Makefile` driv
 
 ```
 ┌──────────── your machine ─────────────┐      ┌──────── Docker (docker-compose.yml) ────────┐
-│ Next.js  :3000  (next dev, HMR)       │      │ folego-postgres  host :5433 → 5432          │
+│ Next.js  :3030  (next dev, HMR)       │      │ folego-postgres  host :5433 → 5432          │
 │   └─ /api/* ──► Go API :8090 (air) ───┼─────►│ folego-redis     host :6380 → 6379          │
 └───────────────────────────────────────┘      └─────────────────────────────────────────────┘
 ```
@@ -40,7 +40,7 @@ That one command:
 4. applies the migrations and seeds the demo account;
 5. starts the API (hot reload) and the web app.
 
-Open http://localhost:3000 and sign in with **demo@folego.app / folego123**. Ctrl+C stops the apps;
+Open http://localhost:3030 and sign in with **demo@folego.app / folego123**. Ctrl+C stops the apps;
 the containers keep running (`make down` stops them).
 
 Day to day, `make go` again is fine (every step is idempotent), or just `make up` + `make dev`.
@@ -89,6 +89,7 @@ same values. Values must not contain `$` (make would expand it).
 | `TRUST_PROXY` | `0` | `1` only behind a reverse proxy that appends to `X-Forwarded-For` |
 | `TEST_DATABASE_URL` | `…/folego_test` | tests |
 | `TEST_REDIS_URL` | `redis://localhost:6380/1` | tests |
+| `WEB_PORT` | `3030` | web app port; the Bruno `local` environment points here |
 | `API_URL` | `http://localhost:8090` | Next.js `/api/*` proxy |
 
 One-off override without editing `.env`: `make dev ADDR=:18090 API_URL=http://localhost:18090`.
@@ -164,7 +165,7 @@ library.
 
 ## 8. Troubleshooting
 
-- **Port already in use** (`5433`, `6380`, `8090`, `3000`): change it in `.env`, or find the owner
+- **Port already in use** (`5433`, `6380`, `8090`, `3030`): change it in `.env`, or find the owner
   with `lsof -nP -iTCP:8090 -sTCP:LISTEN`. (The old Bootgly container `folego` used `:8090`;
   remove it with `docker rm -f folego`.)
 - **`pending migrations, run make db-migrate`**: exactly that.

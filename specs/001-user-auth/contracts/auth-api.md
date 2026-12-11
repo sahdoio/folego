@@ -1,6 +1,6 @@
 # API contract: Authentication
 
-Base: `http://localhost:3000/api` (the web app; Next.js proxies to the Go API on `:8090`) · Body: JSON ·
+Base: `http://localhost:3030/api` (the web app; Next.js proxies to the Go API on `:8090`) · Body: JSON ·
 Session: `FOLEGOSID` cookie (HttpOnly, SameSite=Lax).
 Errors: `application/problem+json` with a stable `code` and a translated `detail`
 (see `specs/003-i18n/contracts/problem.md`; send `Accept-Language: pt-BR` for Portuguese).
