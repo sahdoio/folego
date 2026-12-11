@@ -9,6 +9,37 @@
       "checking": "verificando…",
       "online": "online",
       "offline": "indisponível"
-    }
+    },
+    "loading": "Carregando…",
+    "greeting": "Olá, {name}",
+    "signedInAs": "Conectado como {email}",
+    "signIn": "Entrar",
+    "signUp": "Criar conta",
+    "signOut": "Sair",
+    "signingOut": "Saindo…"
+  },
+  "auth": {
+    "fields": {
+      "name": "Nome",
+      "email": "E-mail",
+      "password": "Senha",
+      "passwordConfirmation": "Confirme a senha"
+    },
+    "signIn": {
+      "title": "Entrar",
+      "submit": "Entrar",
+      "pending": "Entrando…",
+      "switchPrompt": "Ainda não tem conta?",
+      "switchLink": "Criar uma conta"
+    },
+    "signUp": {
+      "title": "Crie sua conta",
+      "submit": "Criar conta",
+      "pending": "Criando conta…",
+      "switchPrompt": "Já tem uma conta?",
+      "switchLink": "Entrar"
+    },
+    "back": "Voltar para o início",
+    "networkError": "Algo deu errado. Tente de novo."
   }
 }

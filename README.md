@@ -3,8 +3,8 @@
 Web app for personal trainers and their students. The trainer prescribes workouts; the student runs
 them with media, a timer and editable loads. The history shows what was planned and what was done.
 
-**Status:** early development. Accounts and sessions (sign up, sign in, sign out) work; the workout
-features are next.
+**Status:** early development. Accounts and sessions work end to end: the web app has sign-up, sign-in and
+sign-out screens over the auth API. The workout features are next.
 
 ## Stack
 
