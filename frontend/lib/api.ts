@@ -1,6 +1,26 @@
-// The only module that calls the API. Requests go to the same-origin /api/* proxy and carry
-// the page locale, so API messages come back in the page's language.
+// The only module the browser uses to call the API. Requests go to the same-origin /api/*
+// proxy and carry the page locale, so API messages come back in the page's language. The
+// session cookie (FOLEGOSID, HttpOnly) is set and sent by the browser; this code never sees it.
+// Server-side reads of the current user live in lib/session.ts.
 import type { Locale } from "./i18n";
+
+// The public account, as the API returns it (spec 001).
+export type User = {
+  id: number;
+  name: string;
+  email: string;
+  created_at: string;
+};
+
+// An application/problem+json error: stable code, translated detail, translated field errors.
+export type Problem = {
+  status: number;
+  code: string;
+  detail: string;
+  errors?: Record<string, string[]>;
+};
+
+export type UserResult = { ok: true; user: User } | { ok: false; problem: Problem };
 
 export function apiFetch(path: string, locale: Locale, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers);
@@ -15,4 +35,45 @@ export async function getHealth(locale: Locale, signal?: AbortSignal): Promise<b
   const body: { status?: string } = await response.json();
 
   return body.status === "ok";
+}
+
+// Writes must be application/json: the API refuses anything else (CSRF defence).
+function sendJSON(path: string, method: string, locale: Locale, body: unknown): Promise<Response> {
+  return apiFetch(path, locale, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+async function readUser(response: Response): Promise<UserResult> {
+  if (response.ok) {
+    const body: { user: User } = await response.json();
+    return { ok: true, user: body.user };
+  }
+
+  return { ok: false, problem: await response.json() };
+}
+
+export type SignUpInput = {
+  name: string;
+  email: string;
+  password: string;
+  password_confirmation: string;
+};
+
+// POST /api/users: creates the account and starts its session. Throws on network failure.
+export async function signUp(input: SignUpInput, locale: Locale): Promise<UserResult> {
+  return readUser(await sendJSON("/users", "POST", locale, input));
+}
+
+// POST /api/session: signs in. Throws on network failure.
+export async function logIn(email: string, password: string, locale: Locale): Promise<UserResult> {
+  return readUser(await sendJSON("/session", "POST", locale, { email, password }));
+}
+
+// DELETE /api/session: signs out; idempotent. Throws on network failure.
+export async function logOut(locale: Locale): Promise<void> {
+  const response = await sendJSON("/session", "DELETE", locale, {});
+  if (!response.ok) throw new Error(`sign out failed: ${response.status}`);
 }
