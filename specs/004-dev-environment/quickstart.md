@@ -11,7 +11,7 @@ In another terminal:
 ```bash
 make ps                                     # folego-postgres and folego-redis are healthy
 make db-status                              # both migrations applied
-curl -si localhost:3000/api/health | grep -i x-request-id
+curl -si localhost:3030/api/health | grep -i x-request-id
 make bruno                                  # 6/6
 ```
 
@@ -19,7 +19,7 @@ Rate limit in Redis — the 6th attempt in a minute is 429:
 
 ```bash
 for i in 1 2 3 4 5 6; do curl -s -o /dev/null -w '%{http_code} ' -H 'Content-Type: application/json' \
-  -d '{"email":"x@x.com","password":"12345678"}' localhost:3000/api/session; done; echo
+  -d '{"email":"x@x.com","password":"12345678"}' localhost:3030/api/session; done; echo
 make redis-shell            # then: KEYS folego:ratelimit:*
 ```
 

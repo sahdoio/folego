@@ -29,7 +29,7 @@ reload. Requirements: Go 1.26+, Node.js 20.9+ and Docker. The full guide is [SET
 ```bash
 make                # list every target
 make go             # .env, postgres + redis, deps, migrations, seed, API + web (demo: demo@folego.app / folego123)
-make dev            # API (:8090, hot reload) + web app (http://localhost:3000)
+make dev            # API (:8090, hot reload) + web app (http://localhost:3030)
 make test           # backend tests (starts the infrastructure)
 make lint           # go vet + gofmt, frontend lint + build
 make bruno          # run the Bruno collection against the running app

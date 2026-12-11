@@ -10,6 +10,10 @@
 -include .env
 export
 
+# A fixed web port: next dev would otherwise move to any free port when 3000 is taken, and
+# the Bruno collection (bruno/environments/local.bru) would miss it. Fails loudly if busy.
+WEB_PORT ?= 3030
+
 DC      := docker compose --file docker-compose.yml
 BACKEND := cd backend &&
 WEB     := cd frontend &&
@@ -66,7 +70,7 @@ api: ## Run only the API, with hot reload (air)
 	$(BACKEND) go tool air
 
 web: ## Run only the web app (next dev)
-	$(WEB) npm run dev
+	$(WEB) npm run dev -- --port $(WEB_PORT)
 
 # ---------------------------------------------------------------------------- database
 
