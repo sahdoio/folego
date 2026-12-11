@@ -63,7 +63,7 @@ specs/001-user-auth/
 └── tasks.md
 ```
 
-### Source Code (projeto Bootgly `projects/Folego/`)
+### Source Code (projeto Bootgly, raiz do repositório; montado em `projects/Folego/` no kit do container)
 
 ```text
 Folego.Project.php                 # boot: migra/semeia, política de sessão, Web\App
@@ -98,7 +98,7 @@ tests/
 
 **Structure Decision**: projeto único do Bootgly; namespace `Folego\` = caminho do projeto.
 A pasta de cada camada deixa a dependência explícita: `Controllers` → `Services` →
-`Repositories`/store do framework. Fora do projeto, `../../folego.sh` (na raiz do kit) encapsula os
+`Repositories`/store do framework. Na raiz, `folego.sh` encapsula os
 comandos Docker.
 
 ## Complexity Tracking
