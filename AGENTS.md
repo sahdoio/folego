@@ -19,6 +19,7 @@ TypeScript), built with **Spec-Driven Development** (GitHub Spec Kit: `.specify/
 | `.specify/memory/constitution.md` | Project principles — they win over everything else |
 | `.agents/rules/` | Rules every change follows |
 | `.agents/architecture/` | How each app is structured and why |
+| `docs/` | Human guides (start with [backend-architecture.md](docs/backend-architecture.md)) |
 | `.agents/skills/` | Project skills (linked from `.claude/skills/`) |
 
 ## Running
