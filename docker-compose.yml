@@ -1,0 +1,43 @@
+# Local infrastructure only (spec 004). The Go API and the Next.js app run on the host,
+# with hot reload; these containers hold what is painful to install: PostgreSQL and Redis.
+# Values come from .env (copied from .env.example by `make env`).
+name: folego
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: folego-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-folego}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-folego}
+      POSTGRES_DB: ${POSTGRES_DB:-folego}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:8-alpine
+    container_name: folego-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_PORT:-6380}:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  postgres-data:
+    name: folego-postgres-data
+  redis-data:
+    name: folego-redis-data

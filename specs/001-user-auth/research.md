@@ -1,68 +1,58 @@
-# Research: Autenticação de usuários
+# Research: User authentication
 
-**Feature**: `001-user-auth` · **Date**: 2026-12-10
+**Feature**: `001-user-auth` · **Date**: 2026-12-10, revised 2026-12-11 (Go port)
 
-## R1. Biblioteca de autenticação: framework ou Composer?
+> The first version used the Bootgly framework's components. The decisions below are those of the Go
+> version; the contract did not change.
 
-**Decision**: usar o que o Bootgly já entrega — `Bootgly\API\Security\Users` (store de credenciais),
-`Bootgly\API\Security\Password` (argon2id), a `Session` do servidor HTTP e o middleware `RateLimit`.
-Nenhuma dependência Composer nesta feature.
+## R1. Password hashing
 
-**Rationale**:
-- `Security\Users::enroll()` cria a credencial apoiado no índice único do e-mail (sem corrida
-  ler-depois-gravar) e devolve `null` para duplicado (FR-004).
-- `Security\Users::verify()` compara contra um hash "isca" quando o e-mail não existe, então o
-  tempo de resposta é o mesmo para e-mail existente ou não (FR-007, SC-002), e faz rehash
-  automático quando a política de hash muda.
-- `Password` usa argon2id (memória 64 MiB, t=4) — recomendação atual do OWASP (FR-005).
-- `Session` já tem `regenerate()` (FR-008), cookie HttpOnly e SameSite=Lax.
-- É o mesmo stack do demo oficial `Demo/Auth`, mantido e testado pelo framework.
-- Atende ao princípio III (framework nativo primeiro).
+**Decision**: argon2id from `golang.org/x/crypto/argon2` with m=64 MiB, t=4, p=1, stored in PHC format
+(`$argon2id$v=19$m=65536,t=4,p=1$...`) and compared with `crypto/subtle.ConstantTimeCompare`, behind
+`services/password`.
 
-**Alternatives considered** (as libs PHP mais usadas e testadas do ecossistema):
+**Rationale**: the standard library has no argon2; `x/crypto` is maintained by the Go team. Same
+policy as the Bootgly version and the current OWASP recommendation (FR-005). Parameters are read from
+the hash itself, so the policy can change without invalidating old hashes.
 
-| Lib | O que resolve | Por que não agora |
-|-----|---------------|-------------------|
-| `password_hash()` nativo do PHP | Hash argon2id/bcrypt | Já é o que `Security\Password` usa por baixo; usar direto perderia o tempo uniforme e o rehash do store |
-| `symfony/password-hasher` | Hashers + migração de algoritmo | Duplica o `Security\Password`; puxa componentes Symfony |
-| `firebase/php-jwt` / `lcobucci/jwt` | Tokens JWT | Só fazem sentido para API sem cookie (app nativo / terceiros) — fora do escopo; o Bootgly também tem `Security\JWT` + guard JWT nativos |
-| `league/oauth2-server` | Servidor OAuth2 completo | Muito além do necessário para login próprio |
-| `delight-im/auth` | Auth completa (cadastro, reset, remember) | Acoplada a PDO e `$_SESSION`/superglobais, que não existem no servidor event-loop do Bootgly |
+**Alternatives**: `bcrypt` (also in `x/crypto`) — weaker against GPUs; `alexedwards/argon2id` — a thin
+wrapper over the same `x/crypto`, one more dependency.
 
-**Quando reavaliar**: app nativo → JWT nativo do Bootgly; login social → avaliar
-`league/oauth2-client`.
+## R2. Uniform sign-in timing
 
-## R2. Onde guardar o nome do usuário
+**Decision**: an unknown email verifies the password against a decoy hash (computed once at
+start-up), so both failures cost one argon2id verification (FR-007, SC-002).
 
-**Decision**: a tabela `users` ganha a coluna `name` (default `''`). O Service chama
-`Security\Users::enroll(email, senha)` e, em seguida, o Repository grava o nome.
+## R3. Database and duplicates
 
-**Rationale**: `enroll()` só conhece e-mail e senha. Gravar o nome logo depois mantém o store do
-framework intacto (com seu tratamento de duplicidade) e o Repository como dono dos dados de perfil.
+**Decision**: SQLite through `modernc.org/sqlite` (pure Go, no cgo). The unique index on
+`users.email` is the only duplicate gate: `SQLITE_CONSTRAINT_UNIQUE` becomes `ErrDuplicate` in the
+queries layer and `ErrEmailTaken` in the use case (FR-004, no read-then-write race).
 
-**Alternatives considered**: inserir tudo num INSERT próprio com `Password->hash()` — perderia a
-detecção de colisão de chave única já tratada pelo store.
+## R4. Session
 
-## R3. Proteção contra CSRF numa API com cookie de sessão
+**Decision**: a random 32-byte token in the `FOLEGOSID` cookie (HttpOnly, SameSite=Lax, Path=/,
+Secure under HTTPS, 30 days). The `sessions` table stores the token's SHA-256. Sign-up and sign-in
+delete the device's previous session and create a new one (new id, FR-008); sign-out deletes the
+session and expires the cookie. Expired sessions are swept whenever a session is created.
 
-**Decision**: middleware `RequireJSON` nas rotas de escrita: só aceita `Content-Type:
-application/json`; qualquer outra coisa recebe 415. Cookie com `SameSite=Lax`.
+**Alternatives**: stateless signed cookie (no real sign-out); JWT (out of scope, no native app);
+`gorilla/sessions` (a dependency for what fits in ~60 lines).
 
-**Rationale**: um formulário HTML de outro site não consegue enviar `application/json` sem
-preflight CORS, e a API não libera CORS. Evita o token CSRF por requisição, desnecessário para
-uma SPA do mesmo domínio.
+## R5. CSRF protection
 
-**Alternatives considered**: middleware `CSRF` do Bootgly (token por formulário) — próprio para
-páginas renderizadas no servidor; adicionaria um passo extra no front sem ganho real aqui.
+**Decision**: the `requireJSON` middleware on write routes: only `Content-Type: application/json`,
+otherwise 415. `SameSite=Lax` cookie. The API allows no CORS; the web app reaches it through the
+Next.js proxy, on the same origin.
 
-## R4. Rate limit
+## R6. Rate limit
 
-**Decision**: `RateLimit` do Bootgly por IP (`$Request->peer`): login 5/60 s, cadastro 5/600 s
-(FR-011). Cache padrão (memória do worker), suficiente com 1 worker.
+**Decision**: in-memory fixed window per IP: sign-in 5/60 s, sign-up 5/600 s (FR-011), with
+`Retry-After`. The IP is the peer's; `X-Forwarded-For` is read only with `TRUST_PROXY=1` (see spec 002,
+research R7: the Next.js proxy does not fill that header).
 
-## R5. Formato de erro
+## R7. Error format
 
-**Decision**: `Web\API\Problems` (middleware) + `Web\API\Problem` → `application/problem+json`;
-erros de validação levam `errors: {campo: [mensagens]}` (FR-012). O Service lança exceções do
-domínio (`Services\Failures\*`) e o Controller as traduz em `Problem`, mantendo o Service livre de
-HTTP (princípio II).
+**Decision**: `application/problem+json` (`type`, `title`, `status`, `code`, `detail`, `errors` on
+validation). Use cases return domain errors carrying translation keys (`*ValidationError`,
+`ErrEmailTaken`, `ErrInvalidCredentials`) and the HTTP layer translates them (spec 003).

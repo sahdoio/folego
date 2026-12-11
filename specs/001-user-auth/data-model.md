@@ -1,43 +1,44 @@
-# Data Model: Autenticação de usuários
+# Data Model: User authentication
 
-## Tabela `users`
+PostgreSQL since spec 004 (goose migrations with Up and Down; see `specs/004-dev-environment/data-model.md`).
 
-| Coluna | Tipo | Regras |
-|--------|------|--------|
-| `id` | BIGINT, PK, autoincremento | — |
-| `name` | VARCHAR(120), NOT NULL, default `''` | 1–120 caracteres após `trim` (validado no Service) |
-| `email` | VARCHAR(254), NOT NULL, **UNIQUE** | `trim` + minúsculas antes de gravar/comparar; formato de e-mail válido |
-| `password` | VARCHAR(255), NOT NULL | Somente hash argon2id (nome de coluna exigido pelo `Security\Users`) |
-| `email_verified_at` | BIGINT, NULL | Epoch em segundos; sempre `NULL` nesta feature |
-| `created_at` | TIMESTAMP, default `CURRENT_TIMESTAMP` | — |
+## Table `users` — `backend/internal/shared/infra/postgres/migrations/00001_create_users.sql`
 
-Migration: `database/migrations/20261210000000_create_users.php`.
+| Column | Type | Rules |
+|--------|------|-------|
+| `id` | BIGINT, PK, `GENERATED ALWAYS AS IDENTITY` | — |
+| `name` | TEXT, NOT NULL, default `''` | 1–120 characters after trimming (validated in the use case) |
+| `email` | TEXT, NOT NULL, **UNIQUE** | Trimmed + lowercased before storing/comparing; valid email format |
+| `password` | TEXT, NOT NULL | argon2id hash only (PHC format) |
+| `email_verified_at` | TIMESTAMPTZ, NULL | Always `NULL` in this feature |
+| `created_at` | TIMESTAMPTZ, default `now()` | Returned by the API as RFC 3339 UTC (`2026-12-10T17:00:00Z`) |
 
-## Entidade `Models\User` (leitura)
+## Table `sessions` — `00002_create_sessions.sql`
 
-Objeto somente-leitura devolvido pelo Repository e pelo Service:
+| Column | Type | Rules |
+|--------|------|-------|
+| `token_hash` | TEXT, PK | SHA-256 (hex) of the cookie token; the token itself is never stored |
+| `user_id` | BIGINT, NOT NULL, FK → `users.id` ON DELETE CASCADE | — |
+| `expires_at` | TIMESTAMPTZ, NOT NULL | Creation + 30 days |
+| `created_at` | TEXT, default `CURRENT_TIMESTAMP` | — |
 
-- `id: int`
-- `name: string`
-- `email: string`
-- `createdAt: string`
+## Entity `User` (read-only)
 
-A senha nunca entra neste objeto.
+`ID int64`, `Name string`, `Email string`, `CreatedAt string`. The password never enters it.
 
-## Sessão
+## Validation (use cases `RegisterUser` and `LogIn`)
 
-Chave `identity` na `Session` do Bootgly, com o id do usuário (string). Criada no cadastro e no
-login (após `regenerate()`), removida no logout (`flush()` + `regenerate()`).
+| Field | Rules | Key |
+|-------|-------|-----|
+| `name` | required, 1–120 | `auth.name_required` / `auth.name_too_long` |
+| `email` | required, valid email | `auth.email_invalid` |
+| `password` | ≥ 8 characters | `auth.password_too_short` |
+| `password_confirmation` | equals `password` | `auth.password_confirmation_mismatch` |
 
-## Validação (Service)
+Sign-in: empty `email` → `auth.email_required`; empty `password` → `auth.password_required`.
+Texts per locale: `specs/003-i18n/contracts/problem.md`.
 
-| Campo | Regras | Mensagem |
-|-------|--------|----------|
-| `name` | obrigatório, 1–120 | "Informe seu nome." / "O nome deve ter no máximo 120 caracteres." |
-| `email` | obrigatório, e-mail válido | "Informe um e-mail válido." |
-| `password` | obrigatório, ≥ 8 | "A senha deve ter pelo menos 8 caracteres." |
-| `password_confirmation` | igual a `password` | "A confirmação não confere com a senha." |
+## Development seed
 
-## Seed de desenvolvimento
-
-Conta `demo@folego.app` / `folego123`, nome "Conta Demo" — criada só se não existir.
+Account `demo@folego.app` / `folego123`, name "Demo Account", created by `make db-seed` (part of
+`make go`) only if it does not exist.

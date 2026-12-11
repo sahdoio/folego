@@ -1,5 +1,11 @@
-*.sqlite
-*.sqlite-*
-*.lock
-*.lock.guard
-vendor/
+# local configuration
+.env
+
+# backend
+backend/tmp/
+# legacy SQLite data from spec 002 — safe to delete
+backend/data/
+
+# editors / OS
+.idea/
+.DS_Store

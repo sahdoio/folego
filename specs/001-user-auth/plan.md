@@ -1,106 +1,89 @@
-# Implementation Plan: Autenticação de usuários (cadastro, login e sessão)
+# Implementation Plan: User authentication (sign-up, sign-in and session)
 
-**Branch**: `001-user-auth` | **Date**: 2026-12-10 | **Spec**: [spec.md](./spec.md)
+**Branch**: `001-user-auth` (Go port in `002-go-next-monorepo`) | **Date**: 2026-12-10, revised 2026-12-11 | **Spec**: [spec.md](./spec.md)
 
 **Input**: Feature specification from `/specs/001-user-auth/spec.md`
 
+> The first implementation was in PHP/Bootgly. After the stack change (spec 002) the feature was
+> ported to Go without changing the contract, and reorganized into the layers of constitution v3.0.0.
+
 ## Summary
 
-API JSON de autenticação por sessão/cookie: criar conta (`POST /api/users`), entrar/sair
-(`POST`/`DELETE /api/session`) e consultar a conta conectada (`GET /api/session`). Construída em
-camadas — Controller → Service → Repository/Store — sobre os componentes nativos do Bootgly
-(`Security\Users`, `Security\Password` argon2id, `Session`, `RateLimit`, `Web\API\Problem`), sem
-dependências Composer (ver [research.md](./research.md)).
+Cookie-session JSON API: create an account (`POST /api/users`), sign in/out (`POST`/`DELETE
+/api/session`) and read the signed-in account (`GET /api/session`). Layered — HTTP handler → use case
+→ queries — on the Go standard library, with argon2id from `golang.org/x/crypto` and SQLite through
+`modernc.org/sqlite` (see [research.md](./research.md)).
 
 ## Technical Context
 
-**Language/Version**: PHP 8.4
+**Language/Version**: Go 1.26+
 
-**Primary Dependencies**: Bootgly 1.4.14 (núcleo + plataforma Web: `Web\App`, `Web\API`)
+**Primary Dependencies**: `net/http`, `database/sql`; `golang.org/x/crypto/argon2`; `modernc.org/sqlite`
 
-**Storage**: SQLite (`database/folego.sqlite`), schema por migrations do Bootgly
+**Storage**: SQLite (`backend/data/folego.sqlite`), schema through embedded SQL migrations
 
-**Testing**: suíte de testes do Bootgly (`bootgly test`) com SQLite em memória + roteiro `curl` do
-[quickstart.md](./quickstart.md)
+**Testing**: `go test` on in-memory SQLite (use cases, and handlers through `httptest`) + the `curl`
+walkthrough in [quickstart.md](./quickstart.md) + the Bruno collection (`bruno/Auth/`)
 
-**Target Platform**: servidor Linux; local via Docker (`bootgly/bootgly.kit:1.4.14`)
+**Target Platform**: macOS/Linux
 
-**Project Type**: web-service (API REST JSON)
+**Project Type**: web service (REST JSON API) behind the Next.js web app proxy
 
-**Performance Goals**: < 1 s por requisição local (SC-004); hash argon2id domina o custo (~50–100 ms)
+**Performance Goals**: < 1 s per local request (SC-004); argon2id dominates (~50–150 ms)
 
-**Constraints**: 1 worker (SQLite); sessão de 30 dias; rate limit em login/cadastro
+**Constraints**: one API process (SQLite + in-memory rate limit); 30-day sessions
 
-**Scale/Scope**: MVP — dezenas de usuários; 4 endpoints
+**Scale/Scope**: MVP — tens of users; 4 endpoints
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-| Princípio | Como o plano atende | Status |
-|-----------|---------------------|--------|
-| I. Spec antes do código | spec → plan → tasks em `specs/001-user-auth/` | ✅ |
-| II. Camadas | Rotas → `Controllers/Users`, `Controllers/Sessions` → `Services/Authentication` → `Repositories/Users` + `Security\Users` (store) | ✅ |
-| III. Framework nativo | Zero libs Composer; justificativa em research R1 | ✅ |
-| IV. Segurança | argon2id, falha uniforme com tempo uniforme, `regenerate()`, RateLimit, problem+json, JSON-only nas escritas | ✅ |
-| V. Testável | Testes do Service em SQLite memória + quickstart `curl` | ✅ |
-| VI. Simplicidade | Sem papéis, sem tokens, sem e-mail; 1 Service, 1 Repository | ✅ |
-
-Re-check pós-design: ✅ sem violações (Complexity Tracking vazio).
+| Principle (v3.0.0) | How the plan complies | Status |
+|--------------------|-----------------------|--------|
+| I. Spec first | spec → plan → tasks in `specs/001-user-auth/`; the port is covered by spec 002 | ✅ |
+| II. Modular Clean Architecture | module `auth`: `infra/httpapi` → `app` (use cases) → ports in `domain`, implemented by `infra/postgres`, `infra/password`, `infra/token`; wired by the facade | ✅ |
+| III. Standard library first | 2 dependencies, justified in research R1 and R3 | ✅ |
+| IV. Secure by default | argon2id, uniform failure and timing, hashed and rotating sessions, rate limit, problem+json, JSON-only | ✅ |
+| V. Testable | `go test` of use cases and handlers + quickstart + Bruno | ✅ |
+| VI. Simplicity | no roles, no API tokens, no email; no web framework, no ORM | ✅ |
+| VII. English code, translated product | keys in use cases, en/pt-BR catalogs (spec 003) | ✅ |
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/001-user-auth/
-├── plan.md
-├── research.md
-├── data-model.md
-├── quickstart.md
-├── contracts/auth-api.md
-├── checklists/requirements.md
-└── tasks.md
+backend/
+├── cmd/{api,migrate,seed}/              # processes; build modules through their facades
+└── internal/
+    ├── modules/auth/
+    │   ├── auth.go                      # facade: Deps(db), New(db), FromDeps, Routes
+    │   ├── domain/
+    │   │   ├── auth.go                  # SessionTTL, ErrEmailTaken, ErrInvalidCredentials
+    │   │   ├── user.go                  # User, NewUser, Credentials, NormalizeEmail, ValidEmail
+    │   │   ├── session.go               # Session, StoredSession
+    │   │   └── ports.go                 # UserRepository, SessionRepository, PasswordHasher, TokenGenerator
+    │   ├── app/
+    │   │   ├── auth.go                  # Deps, UseCases, New(deps)
+    │   │   ├── register_user.go         # RegisterUser.Execute
+    │   │   ├── log_in.go                # LogIn.Execute
+    │   │   ├── start_session.go         # StartSession.Execute
+    │   │   ├── end_session.go           # EndSession.Execute
+    │   │   ├── current_user.go          # CurrentUser.Execute
+    │   │   └── *_test.go                # package app_test, real PostgreSQL
+    │   └── infra/
+    │       ├── postgres/                # Users, Sessions (repository adapters, the only SQL)
+    │       ├── httpapi/                 # handlers, Routes, FOLEGOSID cookie, error mapping
+    │       ├── password/                # argon2id Hasher: Hash, Verify, Burn (decoy)
+    │       └── token/                   # Generator: New, Digest
+    └── shared/
+        ├── domain/validation/           # validation.Error, Fields
+        └── infra/
+            ├── httpserver/              # Router, middlewares (RequireJSON 415, throttle 429), problem+json
+            └── postgres/migrations/     # 00001_create_users.sql, 00002_create_sessions.sql
 ```
 
-### Source Code (projeto Bootgly, raiz do repositório; montado em `projects/Folego/` no kit do container)
-
-```text
-Folego.Project.php                 # boot: migra/semeia, política de sessão, Web\App
-configs/database/database.Config.php
-database/
-├── migrations/20261210000000_create_users.php
-└── seeders/users.php              # conta demo (só cria se não existir)
-router/
-├── router.index.php               # ['API']
-└── routes/API.routes.php          # rotas → controllers (+ RateLimit, RequireJSON)
-Middlewares/
-├── RequireJSON.php                # 415 para escrita sem application/json
-└── Throttle.php                   # RateLimit do Bootgly com 429 em problem+json
-Controllers/                       # camada HTTP
-├── Controller.php                 # base: sessão (entrar/sair/identidade) + tradução de falhas
-├── Users.php                      # create  → POST /api/users
-└── Sessions.php                   # show/create/delete → GET|POST|DELETE /api/session
-Services/                          # regras de negócio (sem Request/Response)
-├── Authentication.php             # register(), login(), find()
-└── Failures/                      # exceções do domínio
-    ├── Failure.php
-    ├── Invalid.php                # validação (errors por campo)
-    ├── Duplicate.php              # e-mail já cadastrado
-    └── Unauthorized.php           # credenciais inválidas
-Repositories/Users.php             # SQL de perfil: find(), name()
-Models/User.php                    # entidade somente-leitura
-Resources/Users.php                # transforma User → JSON público
-tests/
-├── autoboot.php                   # registra tests/services/
-└── services/                      # testes do Service (SQLite em memória)
-```
-
-**Structure Decision**: projeto único do Bootgly; namespace `Folego\` = caminho do projeto.
-A pasta de cada camada deixa a dependência explícita: `Controllers` → `Services` →
-`Repositories`/store do framework. Na raiz, `folego.sh` encapsula os
-comandos Docker.
+**Structure Decision**: layer first, then domain (`.agents/architecture/backend.md`). Restructured on
+2026-12-11 into the `auth` module (domain / app / infra, repository ports) on top of a shared kernel
+(constitution 5.0.0); behaviour unchanged.
 
 ## Complexity Tracking
 
-Sem violações.
+None.

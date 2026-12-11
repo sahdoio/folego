@@ -1,0 +1,17 @@
+{
+  "validation.failed": "Check the fields you entered.",
+  "auth.name_required": "Enter your name.",
+  "auth.name_too_long": "Your name must be at most 120 characters.",
+  "auth.email_invalid": "Enter a valid email address.",
+  "auth.email_required": "Enter your email.",
+  "auth.password_too_short": "Your password must be at least 8 characters.",
+  "auth.password_required": "Enter your password.",
+  "auth.password_confirmation_mismatch": "The confirmation does not match the password.",
+  "auth.email_taken": "This email is already registered.",
+  "auth.invalid_credentials": "Invalid email or password.",
+  "auth.unauthenticated": "Not authenticated.",
+  "http.unsupported_media_type": "Send the body as application/json.",
+  "http.too_many_requests": "Too many attempts. Wait a moment and try again.",
+  "http.not_found": "No route matches this path.",
+  "http.internal_error": "Internal error. Try again."
+}
