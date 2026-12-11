@@ -1,0 +1,27 @@
+meta {
+  name: Current user
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/session
+  body: none
+  auth: none
+}
+
+tests {
+  test("200 with the signed-in account", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().user.email).to.equal(bru.getEnvVar("demoEmail"));
+  });
+}
+
+docs {
+  `GET /api/session` — the account signed in on this device.
+
+  | Status | When | Code |
+  |--------|------|------|
+  | 200 | There is a session and the account exists | — |
+  | 401 | No session, expired session or removed account | `auth.unauthenticated` |
+}

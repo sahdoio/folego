@@ -1,63 +1,63 @@
-# Quickstart: Autenticação de usuários
+# Quickstart: User authentication
 
-Roteiro de verificação da feature (constitution, princípio V). Todos os passos devem passar.
+Verification walkthrough for the feature (constitution, principle V). Every step must pass.
 
-## Subir o servidor
+## Start the apps
 
-Da raiz do repositório (`~/Workspace/folego`), em Docker — o servidor HTTP do Bootgly precisa de Linux:
+From the repository root, with Go 1.26+, Node.js 20.9+ and Docker (see `SETUP.md`):
 
 ```bash
-./folego.sh start      # sobe em http://localhost:8090 (migra e cria a conta demo)
-./folego.sh logs       # acompanha o log
-./folego.sh test       # roda a suíte de testes do projeto
-./folego.sh stop
+make go         # infra, dependencies, migrations, demo account, then API on :8090 + web app on :3000
+make test       # go test ./...
+make bruno      # the same flow through the Bruno collection
 ```
 
-## Roteiro `curl`
+## `curl` walkthrough
 
 ```bash
-API=http://localhost:8090/api
+API=http://localhost:3000/api
 J='Content-Type: application/json'
 rm -f /tmp/folego.jar
 
-# US3 — sem sessão → 401
+# US3 — no session → 401
 curl -s -b /tmp/folego.jar $API/session
 
-# US1 — cadastro → 201 + cookie; e-mail normalizado
-curl -s -c /tmp/folego.jar -H "$J" -d '{"name":"Ana","email":" Ana@Email.com ","password":"segredo123","password_confirmation":"segredo123"}' $API/users
+# US1 — sign up → 201 + cookie; email normalized
+curl -s -c /tmp/folego.jar -H "$J" -d '{"name":"Ana","email":" Ana@Email.com ","password":"secret123","password_confirmation":"secret123"}' $API/users
 
-# US3 — sessão ativa → 200 com a Ana
+# US3 — active session → 200 with Ana
 curl -s -b /tmp/folego.jar $API/session
 
-# US1 — duplicado → 409
-curl -s -H "$J" -d '{"name":"Ana 2","email":"ana@email.com","password":"segredo123","password_confirmation":"segredo123"}' $API/users
+# US1 — duplicate → 409
+curl -s -H "$J" -d '{"name":"Ana 2","email":"ana@email.com","password":"secret123","password_confirmation":"secret123"}' $API/users
 
-# US1 — validação → 422 com errors por campo
+# US1 — validation → 422 with errors per field (in Portuguese with Accept-Language: pt-BR)
 curl -s -H "$J" -d '{"name":"","email":"x","password":"123","password_confirmation":"456"}' $API/users
+curl -s -H "$J" -H 'Accept-Language: pt-BR' -d '{"name":"","email":"x","password":"123","password_confirmation":"456"}' $API/users
 
-# Escrita sem JSON → 415
+# A write that is not JSON → 415
 curl -s -d 'email=a&password=b' $API/session
 
-# US2 — logout → 204; depois GET /session → 401
+# US2 — sign out → 204; then GET /session → 401
 curl -s -o /dev/null -w '%{http_code}\n' -b /tmp/folego.jar -c /tmp/folego.jar -X DELETE -H "$J" $API/session
 curl -s -b /tmp/folego.jar $API/session
 
-# US2 — login certo → 200; senha errada e e-mail inexistente → mesmo 401
-curl -s -c /tmp/folego.jar -H "$J" -d '{"email":"ana@email.com","password":"segredo123"}' $API/session
-curl -s -H "$J" -d '{"email":"ana@email.com","password":"errada123"}' $API/session
-curl -s -H "$J" -d '{"email":"ninguem@email.com","password":"errada123"}' $API/session
+# US2 — right credentials → 200; wrong password and unknown email → the same 401
+curl -s -c /tmp/folego.jar -H "$J" -d '{"email":"ana@email.com","password":"secret123"}' $API/session
+curl -s -H "$J" -d '{"email":"ana@email.com","password":"wrong123"}' $API/session
+curl -s -H "$J" -d '{"email":"nobody@email.com","password":"wrong123"}' $API/session
 
-# US2 — rate limit: a 6ª tentativa no mesmo minuto → 429
+# US2 — rate limit: the 6th attempt within a minute → 429
 for i in 1 2 3 4 5 6; do curl -s -o /dev/null -w '%{http_code} ' -H "$J" -d '{"email":"x@x.com","password":"12345678"}' $API/session; done; echo
 ```
 
-## Conta de demonstração
+## Demo account
 
 `demo@folego.app` / `folego123`
 
-## Conferir que a senha não está em texto (SC-003)
+## Check the password is not stored in plain text (SC-003)
 
 ```bash
-sqlite3 database/folego.sqlite "SELECT email, substr(password,1,10) FROM users;"
+docker exec folego-postgres psql -U folego -d folego -c "SELECT email, substr(password,1,10) FROM users;"
 # → $argon2id$...
 ```

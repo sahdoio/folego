@@ -1,0 +1,50 @@
+meta {
+  name: Sign up
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/users
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "name": "Ana",
+    "email": "{{signUpEmail}}",
+    "password": "secret123",
+    "password_confirmation": "secret123"
+  }
+}
+
+script:pre-request {
+  // A fresh email per run, so the request never hits 409.
+  bru.setVar("signUpEmail", `ana+${Date.now()}@email.com`);
+}
+
+tests {
+  test("201 with the new account and a session", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().user.email).to.equal(bru.getVar("signUpEmail"));
+    expect(res.getBody().user).to.not.have.property("password");
+    expect(res.getHeader("set-cookie")).to.be.ok;
+  });
+}
+
+docs {
+  `POST /api/users` — creates the account and signs it in (`FOLEGOSID` cookie).
+
+  | Status | When | Code |
+  |--------|------|------|
+  | 201 | Account created | — |
+  | 409 | Email already registered | `auth.email_taken` |
+  | 415 | Body is not JSON | `http.unsupported_media_type` |
+  | 422 | Validation (`errors` per field) | `validation.failed` |
+  | 429 | More than 5 sign-ups in 10 min | `http.too_many_requests` |
+}

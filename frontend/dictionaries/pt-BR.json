@@ -1,0 +1,14 @@
+{
+  "meta": {
+    "description": "Prescrição, execução e histórico de treinos para personal trainers e alunos."
+  },
+  "home": {
+    "tagline": "Prescrição, execução e histórico de treinos em um só lugar: o personal monta, o aluno executa com mídia, cronômetro e carga editável.",
+    "apiLabel": "API",
+    "apiStatus": {
+      "checking": "verificando…",
+      "online": "online",
+      "offline": "indisponível"
+    }
+  }
+}
