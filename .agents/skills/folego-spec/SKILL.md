@@ -1,12 +1,12 @@
 ---
 name: folego-spec
-description: Write, refine, plan and close Fôlego specs, which live as GitHub issues (label `spec`) in the Fôlego GitHub Project. Use before any behaviour change, when the user asks for a new feature or spec, to clarify a spec, to add its plan, research, quickstart or tasks, to move it between Todo / In Progress / Done, or to find what a spec says.
+description: Write, refine, plan and close Fôlego specs, which live as GitHub issues (label `spec`) in the Folego GitHub Project. Use before any behaviour change, when the user asks for a new feature or spec, to clarify a spec, to add its plan, research, quickstart or tasks, to move it between Todo / In Progress / Done, or to find what a spec says.
 ---
 
 # Specs on GitHub Projects
 
 Every behaviour change starts as a **spec issue** in `sahdoio/folego`, tracked in the
-[Fôlego project](https://github.com/users/sahdoio/projects/8) (user project number 8, owner
+[Folego project](https://github.com/users/sahdoio/projects/8) (user project number 8, owner
 `sahdoio`). The issue holds everything: spec, plan, research, quickstart and tasks. Principles:
 `.agents/principles.md`. Everything is in English, even when the request is in Portuguese.
 

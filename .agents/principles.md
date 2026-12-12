@@ -7,7 +7,7 @@ These principles win over every other practice in the project.
 ### I. Spec before code (Spec-Driven Development)
 
 Every feature starts as a **spec issue** in `sahdoio/folego` (label `spec`), tracked in the
-[Fôlego GitHub Project](https://github.com/users/sahdoio/projects/8): spec → plan → tasks →
+[Folego GitHub Project](https://github.com/users/sahdoio/projects/8): spec → plan → tasks →
 implement, all in the issue. Code without a matching spec does not get in. Behaviour changes start by
 updating the spec issue; code follows the spec, never the other way round.
 

@@ -3,7 +3,7 @@
 ## Spec first
 
 - **MUST** — Every behaviour change starts in a **spec issue** (label `spec`, title
-  `Spec NNN: <feature>`) in the [Fôlego GitHub Project](https://github.com/users/sahdoio/projects/8): spec → clarify → plan → tasks →
+  `Spec NNN: <feature>`) in the [Folego GitHub Project](https://github.com/users/sahdoio/projects/8): spec → clarify → plan → tasks →
   implement, all in the issue (skill `folego-spec`, template `.github/ISSUE_TEMPLATE/spec.md`).
   Code follows the spec, never the other way round. A refactor with no behaviour change needs no
   spec: say so in the pull request.
