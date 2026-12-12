@@ -5,7 +5,7 @@ them (media, timer, editable load) and the history shows what was planned and wh
 
 Monorepo: **backend in Go** (`net/http`, PostgreSQL, Redis) and **frontend in Next.js** (App Router, React,
 TypeScript), built with **Spec-Driven Development**: each feature is a spec issue in the
-[Fôlego GitHub Project](https://github.com/users/sahdoio/projects/8) (skill `folego-spec`).
+[Folego GitHub Project](https://github.com/users/sahdoio/projects/8) (skill `folego-spec`).
 
 ## Layout
 
