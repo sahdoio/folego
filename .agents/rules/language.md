@@ -6,7 +6,7 @@
   - commit messages and PR descriptions;
   - SQL;
   - all Markdown: `AGENTS.md`, `.agents/` rules and architecture docs, skills, specs, plans,
-    research, the constitution, `SETUP.md`;
+    research, the principles, `SETUP.md`;
   - the Bruno collection (names, docs, tests);
   - configuration and scripts.
 - **MUST** — Text an end user reads (API error messages, screens) is never hard-coded in code. It is

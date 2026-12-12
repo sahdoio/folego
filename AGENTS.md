@@ -4,8 +4,8 @@ Web app for personal trainers and their students: the trainer prescribes workout
 them (media, timer, editable load) and the history shows what was planned and what was done.
 
 Monorepo: **backend in Go** (`net/http`, PostgreSQL, Redis) and **frontend in Next.js** (App Router, React,
-TypeScript), built with **Spec-Driven Development** (GitHub Spec Kit: `.specify/`, `specs/`,
-`speckit-*` skills).
+TypeScript), built with **Spec-Driven Development**: each feature is a spec issue in the
+[Fôlego GitHub Project](https://github.com/users/sahdoio/projects/8) (skill `folego-spec`).
 
 ## Layout
 
@@ -15,11 +15,11 @@ TypeScript), built with **Spec-Driven Development** (GitHub Spec Kit: `.specify/
 | `frontend/` | Web app — see [architecture/frontend.md](.agents/architecture/frontend.md) |
 | `Makefile`, `docker-compose.yml`, `.env.example` | Dev commands and local infrastructure — see [SETUP.md](SETUP.md) |
 | `bruno/` | [Bruno](https://www.usebruno.com) collection with every endpoint |
-| `specs/NNN-name/` | Spec, plan, research, contracts, quickstart and tasks of each feature |
-| `.specify/memory/constitution.md` | Project principles — they win over everything else |
+| [GitHub Project](https://github.com/users/sahdoio/projects/8) | Specs: one issue per feature (label `spec`) with spec, plan, research, quickstart and tasks |
+| `.agents/principles.md` | Project principles — they win over everything else |
 | `.agents/rules/` | Rules every change follows |
 | `.agents/architecture/` | How each app is structured and why |
-| `docs/` | Human guides (start with [backend-architecture.md](docs/backend-architecture.md)) |
+| `docs/` | Human guides (start with [backend-architecture.md](docs/backend-architecture.md)), API contracts (`docs/api/`) and the data model |
 | `.agents/skills/` | Project skills (linked from `.claude/skills/`) |
 
 ## Running
@@ -57,9 +57,13 @@ The API refuses to start with pending migrations, and never migrates or seeds by
   - Modules are not strict bounded contexts: a use case may use another module's domain, never
     its use cases or adapters.
   - Details in [architecture.md](.agents/rules/architecture.md).
-- **Spec first** (Spec Kit) and **tests on real PostgreSQL**.
+- **Spec first** (a spec issue in the GitHub Project) and **tests on real PostgreSQL**.
 
 Skill: `folego-feature` walks through adding a backend module or feature across the layers.
+
+## Principles
+
+@.agents/principles.md
 
 ## Rules (read all of them before changing anything)
 

@@ -13,7 +13,7 @@ Next.js web app) run directly on your machine with hot reload. A `Makefile` driv
 Why hybrid: the services are what is painful to install and keep at the right version, so Docker
 owns them; the apps are what you edit all day, so they run natively — instant reload, a debugger
 that just attaches, `go test` without entering a container. Rationale in
-`specs/004-dev-environment/research.md`.
+[spec 004](https://github.com/sahdoio/folego/issues/9) (Research).
 
 ## 1. Install once
 
@@ -150,7 +150,7 @@ How it differs:
   public checksum database (`sum.golang.org`) detect any tampered download.
 - `// indirect` in `go.mod` marks dependencies of dependencies.
 
-Our dependencies (each justified in a spec's `research.md`):
+Our dependencies (each justified in a spec issue's Research section):
 
 | Module | For |
 |--------|-----|
