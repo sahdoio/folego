@@ -42,4 +42,5 @@ Run `make` to list every command. The full guide is in [SETUP.md](SETUP.md).
 - [SETUP.md](SETUP.md): local environment, migrations, troubleshooting
 - [docs/backend-architecture.md](docs/backend-architecture.md): how the backend and its modules fit together, explained for Go newcomers
 - [AGENTS.md](AGENTS.md): rules and architecture for contributors and AI agents
-- [specs/](specs/): one folder per feature (spec, plan, API contracts)
+- [GitHub Project](https://github.com/users/sahdoio/projects/8): specs, one issue per feature (label `spec`)
+- [docs/api/](docs/api/) and [docs/data-model.md](docs/data-model.md): API contracts and database schema

@@ -3,7 +3,7 @@
 Base: `http://localhost:3030/api` (the web app; Next.js proxies to the Go API on `:8090`) · Body: JSON ·
 Session: `FOLEGOSID` cookie (HttpOnly, SameSite=Lax).
 Errors: `application/problem+json` with a stable `code` and a translated `detail`
-(see `specs/003-i18n/contracts/problem.md`; send `Accept-Language: pt-BR` for Portuguese).
+(see [problems.md](problems.md); send `Accept-Language: pt-BR` for Portuguese).
 Writes (`POST`/`DELETE`) require `Content-Type: application/json`, otherwise **415**.
 
 ## `User` object

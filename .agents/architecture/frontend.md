@@ -30,5 +30,5 @@ frontend/
 - **Auth:** forms are Client Components that write through `lib/api.ts` (the browser receives
   the HttpOnly `FOLEGOSID` cookie straight from the API). Server Components read the signed-in
   user with `getCurrentUser` from `lib/session.ts`; it reads cookies, so it always sits inside a
-  `<Suspense>` boundary (Cache Components). See [spec 005](../../specs/005-web-auth/plan.md).
+  `<Suspense>` boundary (Cache Components). See [spec 005](https://github.com/sahdoio/folego/issues/10).
 - Mobile-first CSS Modules; no UI library until a spec justifies one.

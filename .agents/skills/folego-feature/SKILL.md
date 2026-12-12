@@ -15,8 +15,8 @@ translation keys in both catalogs.
 
 ## 0. Spec first, and pick the module
 
-- The behaviour change must exist in `specs/NNN-name/`: spec, plan, contracts, data-model,
-  quickstart and tasks. If it does not, stop and run the Spec Kit flow (`/speckit-specify` …).
+- The behaviour change must exist as a spec issue (label `spec`) with its plan and tasks. If it
+  does not, stop and write it first (skill `folego-spec`).
 - Pick the module, which is a business area: `auth`, `students`, `exercises`, `workouts`, `logs`.
   - Add to an existing module when the feature belongs to its area.
   - Create a new module when it is a new area.
@@ -87,7 +87,7 @@ migration that ran outside your machine.
   - `make test` (includes `architecture_test.go`);
   - `make lint`;
   - `make bruno` against `make dev`;
-  - the spec's `quickstart.md`.
+  - the spec issue's Quickstart, `docs/api/` and `docs/data-model.md`.
 - Update the spec's contracts, data-model and quickstart, and `.agents/` if a rule changed.
 
 ## Smells — stop and fix

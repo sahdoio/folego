@@ -1,23 +1,15 @@
-<!--
-Sync Impact Report
-- Version: 4.0.0 → 5.0.0 (MAJOR: principle II redefined — Clean Architecture becomes modular)
-- Principle II: modules/<module>/{domain,app,infra} plus a shared kernel (shared/); each module's
-  facade is its composition root; limited coupling between modules (domain only); enforced by
-  internal/architecture_test.go
-- Previous: 3.1.0 → 4.0.0 (layered domain / app / infra; English rule made absolute)
-- Templates: plan-template.md ✅ (Constitution Check reads these principles) · spec-template.md ✅ · tasks-template.md ✅
-- Deferred TODOs: none
--->
+# Fôlego principles
 
-# Fôlego Constitution
+These principles win over every other practice in the project.
 
-## Core Principles
+## Core principles
 
 ### I. Spec before code (Spec-Driven Development)
 
-Every feature starts as a spec in `specs/NNN-name/` (spec → plan → tasks → implement), produced with
-GitHub Spec Kit. Code without a matching spec does not get in. Behaviour changes start by updating the
-spec; code follows the spec, never the other way round.
+Every feature starts as a **spec issue** in `sahdoio/folego` (label `spec`), tracked in the
+[Fôlego GitHub Project](https://github.com/users/sahdoio/projects/8): spec → plan → tasks →
+implement, all in the issue. Code without a matching spec does not get in. Behaviour changes start by
+updating the spec issue; code follows the spec, never the other way round.
 
 ### II. Modular, pragmatic Clean Architecture (NON-NEGOTIABLE)
 
@@ -49,7 +41,7 @@ In the frontend, components reach the API only through the API client module, ov
 ### III. Standard library first
 
 Use the Go standard library and native Next.js/React features before any dependency. A dependency
-gets in only with a written justification in the feature's `research.md`.
+gets in only with a written justification in the spec issue's Research section.
 
 ### IV. Secure by default
 
@@ -64,20 +56,22 @@ gets in only with a written justification in the feature's `research.md`.
 ### V. Testable and verifiable
 
 Every user story is independently testable. Use cases and handlers have `go test` tests on PostgreSQL
-(one throw-away schema per test); the frontend passes lint and build. Every endpoint has a `curl` walkthrough in the feature's
-`quickstart.md` and a request with tests in the Bruno collection.
+(one throw-away schema per test); the frontend passes lint and build. Every endpoint has a `curl`
+walkthrough in the spec issue's Quickstart section and a request with tests in the Bruno
+collection.
 
 ### VI. Simplicity (YAGNI)
 
 Start with the smallest flow that delivers value. No abstractions, interfaces, layers or libraries
-"for the future"; extra complexity is justified in the plan's Complexity Tracking table. The ports
+"for the future"; extra complexity is justified in the spec issue's Plan section. The ports
 and layers required by principle II are not speculative: they are the baseline. Anything beyond them
 is.
 
 ### VII. English code, translated product
 
-Everything in the repository — code, comments, logs, tests, docs, specs, agent docs, skills, the
-Bruno collection, commits — is in English, always. Text shown to end users is never hard-coded: it
+Everything in the repository — code, comments, logs, tests, docs, agent docs, skills, the Bruno
+collection, commits — and on GitHub — spec issues, pull requests, the project — is in English,
+always. Text shown to end users is never hard-coded: it
 is a translation key resolved through the `en` and `pt-BR` catalogs, which always hold the same keys.
 
 ## Technical constraints
@@ -88,22 +82,25 @@ is a translation key resolved through the `en` and `pt-BR` catalogs, which alway
   Redis for shared short-lived state (rate limits; later cache and queues).
 - REST JSON API. Supported locales: `en` (default) and `pt-BR`.
 - Hybrid local development: PostgreSQL and Redis in Docker Compose, Go and Node.js on the host;
-  the `Makefile` wraps every command ([SETUP.md](../../SETUP.md)).
+  the `Makefile` wraps every command ([SETUP.md](../SETUP.md)).
 - AI agents: Google ADK Go behind a backend interface (defined by the first AI spec).
 
 ## Development workflow
 
-1. `/speckit-specify` → `/speckit-clarify` (when ambiguous) → `/speckit-plan` → `/speckit-tasks` →
-   `/speckit-implement`.
-2. Before done: `make test` and `make lint` pass, the `quickstart.md` walkthrough ran,
-   `make bruno` passes when endpoints changed, and `.agents/` reflects any architecture change.
-3. Relevant decisions are also recorded in the project's Notion page.
+1. Open a spec issue (title `Spec NNN: <feature>`, label `spec`) from the **Spec** template
+   (`.github/ISSUE_TEMPLATE/spec.md`) and add it to the project as Todo. Clarify open questions in
+   the issue, then add the Plan, Research (when a dependency or a choice needs it), Quickstart and
+   Tasks sections. Skill: `folego-spec`.
+2. Move it to In Progress, work on a branch, and open a pull request that says `Closes #N`.
+3. Before done: `make test` and `make lint` pass, the Quickstart ran, `make bruno` passes when
+   endpoints changed, the living docs (`docs/api/`, `docs/data-model.md`) and `.agents/` reflect
+   the change. Merging closes the issue and the project moves it to Done.
+4. Relevant decisions are also recorded in the project's Notion page.
 
 ## Governance
 
-This constitution overrides every other practice in the project. Amendments need: a description of
-the change, a version bump (MAJOR: removes or redefines a principle; MINOR: new principle or section;
-PATCH: wording) and a review of the affected templates. Every `plan.md` goes through the Constitution
-Check.
+Amendments go through a pull request that states the change and why, and bump the version (MAJOR:
+removes or redefines a principle; MINOR: new principle or section; PATCH: wording).
 
-**Version**: 5.0.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-11
+**Version**: 6.0.0 (principle I: specs move from Spec Kit to GitHub Projects) | **Ratified**:
+2026-12-10 | **Last Amended**: 2026-12-11
